@@ -110,3 +110,20 @@ def test_sanitize_editor_html():
     assert "<p>Hello <b>bold</b></p>" in out and "<h3>Title</h3>" in out
     assert '<a>bad</a>' in out and '<a href="https://ok.test/a">ok</a>' in out
     assert "<span" not in out
+
+
+def test_queued_features_cannot_be_dismissed(conn):
+    a, b = ids(conn, "Turnitin EULA Enforcement", "Configuration Tab Renamed")
+    db.set_newsletter(conn, [a], True)
+    assert db.set_status(conn, [a, b], "hidden") == [a]          # queued one skipped
+    st = dict(conn.execute("SELECT id, status FROM features WHERE id IN (?, ?)", (a, b)).fetchall())
+    assert st[a] == "new" and st[b] == "hidden"
+    assert db.set_status(conn, [a], "interested") == []          # other statuses still fine
+    # area rule doesn't dismiss queued features
+    area = conn.execute("SELECT area FROM features WHERE id = ?", (a,)).fetchone()[0]
+    db.set_status(conn, [a], "new")
+    db.add_hidden_area(conn, area)
+    assert conn.execute("SELECT status FROM features WHERE id = ?", (a,)).fetchone()[0] == "new"
+    # queueing a dismissed feature un-dismisses it
+    db.set_newsletter(conn, [b], True)
+    assert conn.execute("SELECT status FROM features WHERE id = ?", (b,)).fetchone()[0] == "new"

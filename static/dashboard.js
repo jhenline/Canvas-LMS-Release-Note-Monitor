@@ -14,7 +14,7 @@
 
   const api = (url, body) =>
     fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); });
+      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
 
   async function load() {
     data = await (await fetch("/api/features")).json();
@@ -102,7 +102,8 @@
       $(".date", node).textContent = p.release_date ? `Production ${p.release_date}` : "";
       const a = $("h2 a", node); a.textContent = p.title; a.href = p.url;
       $(".digest", node).textContent = p.digest || "";
-      $(".post-hide", node).onclick = () => bulk(feats.filter(f => f.status !== "interested").map(f => f.id), "hidden");
+      $(".post-hide", node).onclick = () =>
+        bulk(feats.filter(f => f.status !== "interested" && f.newsletter !== "queued").map(f => f.id), "hidden");
       const wrap = $(".features", node);
       feats.forEach(f => wrap.append(featureNode(f)));
       list.append(node);
@@ -149,7 +150,12 @@
     if (expanded.has(f.id)) toggle(true);
 
     $(".star", n).onclick = () => setStatus(f, f.status === "interested" ? "new" : "interested");
-    $(".hide", n).onclick = () => setStatus(f, f.status === "hidden" ? "new" : "hidden");
+    const hb = $(".hide", n);
+    if (f.newsletter === "queued") {
+      hb.disabled = true;
+      hb.title = "Queued for the newsletter. Remove it from the newsletter (📰) to dismiss it.";
+    }
+    hb.onclick = () => setStatus(f, f.status === "hidden" ? "new" : "hidden");
     $(".undo", n).onclick = () => setStatus(f, "new");
     return n;
   }
@@ -175,16 +181,24 @@
     ha.onclick = async () => { await api("/api/rules/hide-area", { area: f.area, remove: ruled }); await load(); };
   }
 
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 5000);
+  }
+
   async function setStatus(f, status) {
-    await api(`/api/features/${f.id}/status`, { status });
+    try { await api(`/api/features/${f.id}/status`, { status }); }
+    catch (e) { toast(e.message); return; }
     f.status = status; render();
   }
 
   async function bulk(ids, status) {
     if (!ids.length) return;
-    await api("/api/features/bulk", { ids, status });
-    data.features.forEach(f => { if (ids.includes(f.id)) f.status = status; });
+    const r = await api("/api/features/bulk", { ids, status });
+    const skipped = new Set(r.skipped || []);
+    data.features.forEach(f => { if (ids.includes(f.id) && !skipped.has(f.id)) f.status = status; });
     selected.clear(); render();
+    if (skipped.size) toast(`${skipped.size} feature${skipped.size === 1 ? " is" : "s are"} queued for the newsletter and ${skipped.size === 1 ? "wasn't" : "weren't"} dismissed. Remove ${skipped.size === 1 ? "it" : "them"} from the newsletter first.`);
   }
 
   async function queueNl(ids, queued) {
@@ -192,7 +206,7 @@
     await api("/api/features/newsletter", { ids, queued });
     data.features.forEach(f => {
       if (!ids.includes(f.id)) return;
-      if (queued) { f.newsletter = "queued"; f.newsletter_issue_id = null; }
+      if (queued) { f.newsletter = "queued"; f.newsletter_issue_id = null; if (f.status === "hidden") f.status = "new"; }
       else if (f.newsletter === "queued") f.newsletter = "";
     });
     render();

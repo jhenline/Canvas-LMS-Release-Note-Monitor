@@ -61,7 +61,10 @@ def api_status(fid: int):
         abort(400, "bad status")
     conn = db.connect()
     with conn:
-        db.set_status(conn, [fid], status)
+        skipped = db.set_status(conn, [fid], status)
+    if skipped:
+        return jsonify(ok=False, error="This feature is queued for the newsletter. "
+                                       "Remove it from the newsletter before dismissing it."), 409
     return jsonify(ok=True)
 
 
@@ -74,8 +77,8 @@ def api_bulk():
     ids = _ids(data)
     conn = db.connect()
     with conn:
-        db.set_status(conn, ids, status)
-    return jsonify(ok=True, updated=len(ids))
+        skipped = db.set_status(conn, ids, status)
+    return jsonify(ok=True, updated=len(ids) - len(skipped), skipped=skipped)
 
 
 @app.post("/api/features/<int:fid>/notes")

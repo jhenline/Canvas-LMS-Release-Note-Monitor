@@ -150,3 +150,6 @@ h1 { margin: 0; font-size: 22px; }
 .issue-view { margin-top: 12px; border-top: 2px solid var(--line); padding-top: 10px; }
 .issue-view h3 { margin: 0; }
 @media (max-width: 860px) { .nl-grid { grid-template-columns: 1fr; } }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); max-width: 560px; background: var(--ink); color: var(--panel); padding: 10px 16px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.25); font-size: 14px; z-index: 20; }
+.acts button:disabled { opacity: .4; cursor: not-allowed; }

@@ -252,10 +252,20 @@ def all_posts(conn):
     ).fetchall()
 
 
-def set_status(conn, ids: list[int], status: str) -> None:
+def set_status(conn, ids: list[int], status: str) -> list[int]:
+    """Set status; features queued for the newsletter can't be dismissed. Returns skipped ids."""
     if status not in STATUSES:
         raise ValueError(f"bad status {status!r}")
-    conn.executemany("UPDATE features SET status = ? WHERE id = ?", [(status, i) for i in ids])
+    skipped = []
+    for i in ids:
+        if status == "hidden":
+            cur = conn.execute("UPDATE features SET status = 'hidden' "
+                               "WHERE id = ? AND newsletter != 'queued'", (i,))
+            if cur.rowcount == 0 and conn.execute("SELECT 1 FROM features WHERE id = ?", (i,)).fetchone():
+                skipped.append(i)
+        else:
+            conn.execute("UPDATE features SET status = ? WHERE id = ?", (status, i))
+    return skipped
 
 
 def set_notes(conn, feature_id: int, notes: str) -> None:
@@ -271,7 +281,8 @@ def add_hidden_area(conn, area: str) -> int:
         "INSERT OR IGNORE INTO hidden_areas (area, created_at) VALUES (?, ?)", (area, now())
     )
     cur = conn.execute(
-        "UPDATE features SET status = 'hidden' WHERE area = ? AND status = 'new'", (area,)
+        "UPDATE features SET status = 'hidden' WHERE area = ? AND status = 'new' "
+        "AND newsletter != 'queued'", (area,)
     )
     return cur.rowcount
 
@@ -292,6 +303,9 @@ def set_newsletter(conn, ids: list[int], queued: bool) -> None:
         conn.executemany(
             "UPDATE features SET newsletter = 'queued', newsletter_issue_id = NULL WHERE id = ?",
             [(i,) for i in ids])
+        # A queued feature can't stay dismissed: bring it back to "new".
+        conn.executemany("UPDATE features SET status = 'new' WHERE id = ? AND status = 'hidden'",
+                         [(i,) for i in ids])
     else:
         conn.executemany(
             "UPDATE features SET newsletter = '' WHERE id = ? AND newsletter = 'queued'",
