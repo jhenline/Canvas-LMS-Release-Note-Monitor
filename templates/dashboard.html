@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas Release Notes</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="title-row">
+      <div>
+        <h1>Canvas Release Notes</h1>
+        <p class="sub">Star what matters (★). Dismiss features that won’t affect our users or aren’t worth sharing with the community; dismissed items stay out of the default view and collapse in future emails.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn" href="/newsletter">📰 Newsletter <span id="nlCount" class="pill"></span></a>
+        <a class="btn ghost" href="/export/interested.csv">Export ★ to CSV</a>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="filters" aria-label="Filters">
+    <div class="seg" role="radiogroup" aria-label="Status" id="statusSeg">
+      <button data-v="active" class="on">New + ★</button>
+      <button data-v="new">New</button>
+      <button data-v="interested">★ Interested</button>
+      <button data-v="hidden">Dismissed</button>
+      <button data-v="all">All</button>
+      <button data-v="queued">📰 Queue</button>
+    </div>
+    <input type="search" id="q" placeholder="Search features, summaries, notes…" aria-label="Search">
+    <select id="fType" aria-label="Post type">
+      <option value="">All post types</option>
+      <option value="release">Release notes</option>
+      <option value="deploy">Deploy notes</option>
+      <option value="portfolio">Portfolio</option>
+      <option value="other">Other</option>
+    </select>
+    <select id="fArea" aria-label="Area"><option value="">All areas</option></select>
+    <select id="fTag" aria-label="Tag"><option value="">All tags</option></select>
+    <select id="fImpact" aria-label="Impact">
+      <option value="">Any impact</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <select id="fPost" aria-label="Post"><option value="">All posts</option></select>
+    <label class="date">Since <input type="date" id="fSince"></label>
+    <button class="btn ghost small" id="reset">Clear filters</button>
+  </section>
+
+  <section class="bulk" id="bulk" hidden>
+    <span id="bulkCount"></span>
+    <button class="btn small" data-bulk="interested">★ Interested</button>
+    <button class="btn small" data-bulk="hidden">Dismiss</button>
+    <button class="btn small ghost" data-bulk="new">Reset to new</button>
+    <button class="btn small" data-nl="1">📰 Add to newsletter</button>
+    <button class="btn small ghost" data-nl="0">Remove from newsletter</button>
+    <button class="btn small ghost" id="selectNone">Clear selection</button>
+  </section>
+
+  <details class="rules" id="rules">
+    <summary>Auto-dismissed areas <span id="rulesCount"></span></summary>
+    <p class="muted">New features in these areas are dismissed automatically. Use “Always dismiss area” in a feature’s details to add one.</p>
+    <ul id="rulesList"></ul>
+  </details>
+
+  <div class="list-head">
+    <label><input type="checkbox" id="selectAll"> Select all shown</label>
+    <span id="shownCount" class="muted"></span>
+  </div>
+  <div id="list" aria-live="polite"></div>
+</main>
+
+<template id="tplPost">
+  <section class="post">
+    <div class="post-head">
+      <div>
+        <div class="post-meta"><span class="type"></span><span class="date"></span></div>
+        <h2><a target="_blank" rel="noopener"></a></h2>
+      </div>
+      <button class="btn ghost small post-hide">Dismiss all shown in post</button>
+    </div>
+    <p class="digest"></p>
+    <div class="features"></div>
+  </section>
+</template>
+
+<template id="tplFeature">
+  <article class="feat">
+    <input type="checkbox" class="sel" aria-label="Select feature">
+    <div class="body">
+      <div class="line1">
+        <span class="impact" title="Impact"></span>
+        <button class="name" aria-expanded="false"></button>
+        <span class="area chip"></span>
+        <span class="notice chip"></span>
+        <a class="nl chip"></a>
+      </div>
+      <div class="line2"><span class="aud"></span><span class="opt"></span><span class="sect"></span></div>
+      <p class="summary"></p>
+      <div class="tags"></div>
+      <div class="details" hidden>
+        <table class="meta"></table>
+        <div class="raw"></div>
+        <label class="notes-label">Notes
+          <textarea class="notes" rows="2" placeholder="e.g. Enable for Fall, tell the Faculty Center"></textarea>
+        </label>
+        <div class="detail-actions">
+          <a class="btn ghost small src" target="_blank" rel="noopener">Open post on Instructure</a>
+          <button class="btn ghost small hide-area"></button>
+        </div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="star" title="Interested">★</button>
+      <button class="hide" title="Dismiss: not relevant to our users">Dismiss</button>
+      <button class="undo" title="Reset to new">Reset</button>
+      <button class="nlbtn" title="Include in the next newsletter">📰</button>
+    </div>
+  </article>
+</template>
+
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

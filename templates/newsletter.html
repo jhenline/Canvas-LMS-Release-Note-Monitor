@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter · Canvas Release Notes</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="title-row">
+      <div>
+        <h1>📰 Newsletter</h1>
+        <p class="sub">Queue features on the dashboard, draft with AI, edit here, then copy into your email campaign tool. Nothing is sent from this tool.</p>
+      </div>
+      <div class="head-actions"><a class="btn ghost" href="/">← Dashboard</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap nl-grid">
+  <section class="panel" aria-labelledby="qh">
+    <div class="panel-head">
+      <h2 id="qh">Queue <span id="qCount" class="muted"></span></h2>
+    </div>
+    <p class="muted small" id="qEmpty" hidden>Nothing queued. On the dashboard, click 📰 on a feature (or select several and use “Add to newsletter”).</p>
+    <ul id="queue" class="queue"></ul>
+    <p class="warn-box" id="qDiff" hidden></p>
+    <button class="btn" id="gen">Generate draft</button>
+    <p class="muted small" id="genNote"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="dh">
+    <div class="panel-head">
+      <h2 id="dh">Draft</h2>
+      <span class="muted small" id="saveState"></span>
+    </div>
+    <div id="noDraft" class="empty small">No draft yet. Queue some features and click <strong>Generate draft</strong>.</div>
+    <div id="draftBox" hidden>
+      <label class="field">Subject
+        <span class="row"><input id="subject" type="text"><button class="btn ghost small" id="copySubject">Copy</button></span>
+      </label>
+      <label class="field">Preheader (preview text)
+        <span class="row"><input id="preheader" type="text"><button class="btn ghost small" id="copyPre">Copy</button></span>
+      </label>
+      <div class="field">Body <span class="muted small">(click to edit; changes save automatically)</span></div>
+      <div id="editor" class="editor" contenteditable="true" spellcheck="true" aria-label="Newsletter body"></div>
+      <div class="toolbar">
+        <button class="btn" id="copyHtml">Copy formatted</button>
+        <button class="btn ghost" id="copyText">Copy plain text</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="markSent">Mark as sent</button>
+      </div>
+      <p class="muted small" id="copyState" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="panel full" aria-labelledby="ih">
+    <h2 id="ih">Past issues</h2>
+    <p class="muted small" id="iEmpty">None yet. After you paste a draft into your campaign tool, click <strong>Mark as sent</strong> to file it here.</p>
+    <ul id="issues" class="issues"></ul>
+    <div id="issueView" class="issue-view" hidden>
+      <div class="panel-head">
+        <h3 id="ivSubject"></h3>
+        <div>
+          <button class="btn ghost small" id="ivCopyHtml">Copy formatted</button>
+          <button class="btn ghost small" id="ivCopyText">Copy plain text</button>
+          <button class="btn ghost small" id="ivClose">Close</button>
+        </div>
+      </div>
+      <p class="muted small" id="ivMeta"></p>
+      <div id="ivBody" class="editor readonly"></div>
+    </div>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='newsletter.js') }}"></script>
+</body>
+</html>

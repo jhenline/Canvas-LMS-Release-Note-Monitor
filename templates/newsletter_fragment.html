@@ -1,0 +1,12 @@
+{% if intro %}<p>{{ intro }}</p>{% endif %}
+{% if items|length > 1 %}<p><strong>New features and improvements include:</strong></p>
+<ul>
+{% for it in items %}<li>{{ it.title }}</li>
+{% endfor %}</ul>{% endif %}
+{% for it in items %}
+<h3>{{ it.title }}</h3>
+<p>{{ it.body }}</p>
+{% if it.url %}<p><a href="{{ it.url }}">{{ it.link_text }}</a></p>{% endif %}
+{% endfor %}
+{% if closing %}<p>{{ closing }}</p>{% endif %}
+{% if signoff %}<p>{{ signoff }}</p>{% endif %}

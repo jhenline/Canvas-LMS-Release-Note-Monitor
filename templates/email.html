@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2328;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="680" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:8px;border:1px solid #e3e5e8;">
+  <tr><td style="padding:24px 28px 8px;">
+    <div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6a737d;">Canvas release notes digest</div>
+    <h1 style="font-size:22px;margin:6px 0 4px;">{{ total_new }} new feature{{ '' if total_new == 1 else 's' }} in {{ posts|length }} post{{ '' if posts|length == 1 else 's' }}</h1>
+    <div style="font-size:14px;color:#57606a;">
+      {{ counts.high }} high impact · {{ counts.interested }} matching your interests · {{ counts.hidden }} dismissed
+    </div>
+    <p style="margin:14px 0 0;"><a href="{{ dashboard_url }}" style="display:inline-block;background:#0b5cad;color:#ffffff;text-decoration:none;padding:9px 16px;border-radius:6px;font-size:14px;">Open dashboard</a></p>
+    <div style="margin:12px 0 0;padding:10px 12px;background:#f6f8fa;border:1px solid #e3e5e8;border-radius:6px;font-size:12px;line-height:1.5;color:#57606a;">
+      <strong style="color:#1f2328;">Dashboard tips</strong><br>
+      The button works on the Mac that runs this tool, where the dashboard runs in the background at
+      <a href="{{ dashboard_url }}" style="color:#0b5cad;">{{ dashboard_url }}</a>. Use it to ★ star or dismiss features; dismissed items collapse in future emails.<br>
+      If the page doesn't load, start it in Terminal:<br>
+      <code style="font-family:Menlo,Consolas,monospace;font-size:11px;color:#1f2328;">launchctl kickstart -k gui/$(id -u)/com.canvas.release-notes-dashboard</code><br>
+      or run it by hand (then open the link):<br>
+      <code style="font-family:Menlo,Consolas,monospace;font-size:11px;color:#1f2328;">cd "{{ project_dir }}" &amp;&amp; venv/bin/python app.py</code>
+    </div>
+  </td></tr>
+
+  {% for post in posts %}
+  <tr><td style="padding:22px 28px 6px;border-top:1px solid #eaecef;">
+    <div style="font-size:12px;color:#6a737d;text-transform:uppercase;letter-spacing:.05em;">{{ post.type_label }}{% if post.release_date %} · production {{ post.release_date }}{% endif %}</div>
+    <h2 style="font-size:18px;margin:4px 0 8px;"><a href="{{ post.url }}" style="color:#1f2328;text-decoration:none;">{{ post.title }}</a></h2>
+    {% if post.digest %}<p style="font-size:14px;line-height:1.5;margin:0 0 10px;background:#f6f8fa;border-left:3px solid #0b5cad;padding:10px 12px;">{{ post.digest }}</p>{% endif %}
+    {% if post.availability %}<p style="font-size:12px;color:#6a737d;margin:0 0 8px;">{{ post.availability }}</p>{% endif %}
+
+    {% for area, items in post.areas %}
+      <div style="font-size:13px;font-weight:600;color:#57606a;margin:14px 0 4px;">{{ area }}</div>
+      {% for f in items %}
+      <div style="padding:8px 0 8px 10px;border-left:3px solid {{ '#d1242f' if f.impact == 'high' else ('#bf8700' if f.impact == 'medium' else '#d0d7de') }};margin:0 0 6px;">
+        <div style="font-size:14px;font-weight:600;">
+          {% if f.status == 'interested' %}★ {% endif %}{% if f.newsletter == 'queued' %}📰 {% endif %}<a href="{{ post.url }}" style="color:#0b5cad;text-decoration:none;">{{ f.name }}</a>
+          {% if f.notice %}<span style="font-size:11px;font-weight:500;color:#c62828;margin-left:4px;">[{{ f.notice }}]</span>{% endif %}
+          {% if f.impact %}<span style="font-size:11px;font-weight:500;color:#57606a;border:1px solid #d0d7de;border-radius:10px;padding:1px 7px;margin-left:4px;">{{ f.impact }}</span>{% endif %}
+        </div>
+        <div style="font-size:12px;color:#6a737d;margin:2px 0;">
+          {% if f.audience %}{{ f.audience }}{% endif %}{% if f.feature_option %} · Feature option: {{ f.feature_option }}{% endif %}{% if f.section %} · {{ f.section }}{% endif %}
+        </div>
+        <div style="font-size:14px;line-height:1.45;">{{ f.ai_summary or f.summary_raw }}</div>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    {% if post.hidden %}
+      <p style="font-size:12px;color:#6a737d;margin:10px 0 0;">+ {{ post.hidden|length }} dismissed: {{ post.hidden|map(attribute='name')|join(', ') }}</p>
+    {% endif %}
+  </td></tr>
+  {% endfor %}
+
+  <tr><td style="padding:18px 28px 24px;border-top:1px solid #eaecef;font-size:12px;color:#6a737d;">
+    Source: Instructure Community, Canvas LMS Releases. Summaries are AI-generated; check the linked post before acting.
+  </td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>
